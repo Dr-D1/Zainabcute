@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preformulation: The Molecular Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --lab-bg: #0f1115;
+            --panel-bg: #181b21;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f59e0b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            background-color: var(--lab-bg);
+            color: var(--text-primary);
+            font-family: 'Exo 2', sans-serif;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.05), transparent 25%), 
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.05), transparent 25%);
+        }
+
+        h1, h2, h3, .tech-font { font-family: 'JetBrains Mono', monospace; }
+
+        /* Navigation Pills */
+        .nav-pill {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .nav-pill:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-pill.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Panels */
+        .blueprint-panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .blueprint-panel::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--accent-cyan);
+            opacity: 0.7;
+        }
+        .panel-orange::before { background: var(--accent-orange); }
+        .panel-green::before { background: var(--accent-green); }
+        .panel-purple::before { background: var(--accent-purple); }
+
+        /* Accordion */
+        .accordion-header {
+            cursor: pointer;
+            padding: 1rem;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .accordion-header:hover { background: rgba(255,255,255,0.05); }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: rgba(0,0,0,0.1);
+        }
+        .accordion-content.open { padding: 1rem; max-height: 2000px; }
+
+        /* Data Tables */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-table th { text-align: left; padding: 10px; color: var(--accent-cyan); border-bottom: 1px solid #333; }
+        .data-table td { padding: 10px; border-bottom: 1px solid #333; color: var(--text-secondary); }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); color: white; }
+
+        /* Flashcards */
+        .flip-card { perspective: 1000px; height: 240px; cursor: pointer; }
+        .flip-card-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.6s; transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1.5rem;
+            border-radius: 8px; background: var(--panel-bg); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .flip-card-front { border-top: 4px solid var(--accent-cyan); }
+        .flip-card-back { transform: rotateY(180deg); border-top: 4px solid var(--accent-green); }
+
+        /* Interactive Sorter */
+        .drop-zone {
+            min-height: 120px;
+            border: 2px dashed #333;
+            border-radius: 8px;
+            padding: 10px;
+            transition: all 0.2s;
+            background: rgba(0,0,0,0.2);
+        }
+        .drop-zone.drag-over { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.1); }
+        .draggable {
+            background: var(--panel-bg);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 6px 12px;
+            margin: 4px;
+            border-radius: 4px;
+            cursor: grab;
+            display: inline-block;
+            font-size: 0.8rem;
+        }
+        .draggable:active { cursor: grabbing; }
+
+        /* Quiz */
+        .quiz-opt {
+            padding: 12px; margin-bottom: 8px; border-radius: 6px;
+            background: rgba(255,255,255,0.03); border: 1px solid transparent;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .quiz-opt:hover { background: rgba(255,255,255,0.08); border-color: var(--accent-blue); }
+        .quiz-opt.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--accent-green); }
+        .quiz-opt.incorrect { background: rgba(239, 68, 68, 0.2); border-color: var(--accent-orange); }
+
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- Header -->
+        <header class="mb-10 border-b border-gray-800 pb-6 flex flex-col md:flex-row justify-between items-end">
+            <div>
+                <div class="flex items-center gap-2 text-accent-cyan mb-2">
+                    <i data-lucide="atom"></i>
+                    <span class="text-sm font-bold tracking-widest">PHARMACEUTICAL TECHNOLOGY I</span>
+                </div>
+                <h1 class="text-3xl md:text-5xl font-bold text-white">PREFORMULATION</h1>
+                <p class="text-text-secondary mt-2">The Molecular Blueprint • Chapter 23</p>
+            </div>
+            <div class="mt-4 md:mt-0 text-right">
+                <div class="tech-font text-xs text-accent-green">SYSTEM READY</div>
+                <div class="text-2xl font-bold text-white">50 QUESTIONS LOADED</div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap gap-2 mb-8 sticky top-0 z-50 bg-lab-bg py-4 border-b border-gray-800">
+            <button class="nav-pill active" onclick="switchTab('intro')">1. Concept & Assay</button>
+            <button class="nav-pill" onclick="switchTab('solubility')">2. Solubility Logic</button>
+            <button class="nav-pill" onclick="switchTab('pka')">3. pKa & Partition</button>
+            <button class="nav-pill" onclick="switchTab('solid')">4. Solid State</button>
+            <button class="nav-pill" onclick="switchTab('lab')">5. Assay Lab</button>
+            <button class="nav-pill" onclick="switchTab('flashcards')">6. Flashcards (50)</button>
+            <button class="nav-pill" onclick="switchTab('exam')">7. Final Exam (50)</button>
+        </div>
+
+        <!-- SECTION 1: CONCEPT & ASSAY -->
+        <section id="intro" class="mb-16">
+            <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                <i data-lucide="file-code"></i> 1. THE CONCEPT
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="blueprint-panel p-6">
+                    <h3 class="text-lg font-bold text-accent-cyan mb-4">Definition & Obstacles</h3>
+                    <p class="mb-4 text-sm"><strong>Preformulation:</strong> The stage before formulation where physicochemical properties of a new drug candidate are determined.</p>
+                    <ul class="space-y-2 text-sm text-text-secondary">
+                        <li><strong class="text-white">The Goal:</strong> Optimize formulation, provide knowledge base, reduce time/cost.</li>
+                        <li><strong class="text-white">The Obstacles:</strong> 
+                            <ul class="list-disc pl-4 mt-1">
+                                <li>Properties are initially unknown.</li>
+                                <li>Drug supply is very short (<50 mg available).</li>
+                                <li>Samples may be impure.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="blueprint-panel panel-purple p-6">
+                    <h3 class="text-lg font-bold text-accent-purple mb-4">Property Classification</h3>
+                    <div class="space-y-4">
+                        <div class="bg-black/30 p-3 rounded">
+                            <strong class="text-white block mb-1">1. Intrinsic Properties</strong>
+                            <p class="text-xs text-text-secondary">Inherent to the molecular structure. Only changed by chemical modification.</p>
+                            <p class="text-xs text-accent-purple mt-1">Ex: Solubility, pKa, Log P, Stability.</p>
+                        </div>
+                        <div class="bg-black/30 p-3 rounded">
+                            <strong class="text-white block mb-1">2. Derived Properties</strong>
+                            <p class="text-xs text-text-secondary">Result of intermolecular interactions (Bulk behavior). Affected by physical state.</p>
+                            <p class="text-xs text-accent-purple mt-1">Ex: Particle size, Density, Flow, Polymorphism.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 blueprint-panel p-0">
+                <div class="p-4 border-b border-gray-800">
+                    <h3 class="font-bold text-accent-green">Assay Development</h3>
+                </div>
+                <div class="p-4 text-sm">
+                    <p class="mb-2">First step of preformulation. Must require minimal sample (50mg).</p>
+                    <p class="text-text-secondary"><strong>UV Spectrophotometry</strong> is widely used for solubility, pKa, and Log P because it is cheap and sensitive.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SOLUBILITY -->
+        <section id="solubility" class="mb-16 hidden">
+            <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                <i data-lucide="droplets"></i> 2. SOLUBILITY ENGINE
+            </h2>
+
+            <div class="blueprint-panel mb-6">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="font-bold text-accent-cyan">Thermodynamics of Dissolution</span>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="accordion-content text-sm">
+                    <p class="mb-2">Dissolution involves 3 energy steps:</p>
+                    <ol class="list-decimal pl-5 space-y-1 text-text-secondary mb-4">
+                        <li>Break solid-solid bonds ($\Delta H_f$, Endothermic +)</li>
+                        <li>Break solvent-solvent bonds (Endothermic +)</li>
+                        <li>Form solute-solvent bonds (Exothermic -)</li>
+                    </ol>
+                    <div class="p-3 bg-black/40 rounded border border-gray-700 mb-2">
+                        <p class="text-accent-green font-mono">$\Delta H_{sol} = \Delta H_f + \Delta H_{mix}$</p>
+                    </div>
+                    <p class="text-xs"><strong>Ideal Solubility:</strong> When solvent-solvent energy = solute-solvent energy ($\Delta H_{mix} = 0$). Only $\Delta H_f$ matters.</p>
+                </div>
+
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="font-bold text-accent-cyan">Van't Hoff Equation (Temperature)</span>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="accordion-content text-sm">
+                    <p class="mb-2">Relates solubility ($x_2$) to Temperature ($T$) and Melting Point ($T_m$).</p>
+                    <div class="p-3 bg-black/40 rounded border border-gray-700 mb-2">
+                        <p class="text-accent-blue font-mono text-xs">ln x₂ = (-ΔH_f / RT) + (ΔH_f / RT_m)</p>
+                    </div>
+                    <p class="text-text-secondary">Plotting <strong>ln x₂ vs 1/T</strong> gives a straight line.</p>
+                    <ul class="list-disc pl-5 mt-2 text-xs">
+                        <li><strong>Endothermic ($\Delta H_{sol} > 0$):</strong> Solubility increases with Temp.</li>
+                        <li><strong>Exothermic ($\Delta H_{sol} < 0$):</strong> Solubility decreases with Temp.</li>
+                    </ul>
+                </div>
+
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="font-bold text-accent-cyan">Impurities & Phase-Solubility</span>
+                    <i data-lucide="chevron-down"></i>
+                </div>
+                <div class="accordion-content text-sm">
+                    <p class="mb-2"><strong>Phase Ratio Method:</strong> Plot Solubility vs. Drug/Solvent Ratio.</p>
+                    <ul class="space-y-2 text-xs">
+                        <li><span class="text-white">Flat Line:</span> Pure drug. Solubility independent of ratio.</li>
+                        <li><span class="text-accent-green">Positive Slope:</span> Impurity increases solubility (complexation/solubilization).</li>
+                        <li><span class="text-accent-orange">Negative Slope:</span> Impurity decreases solubility (Common-ion effect).</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <div class="blueprint-panel p-6">
+                     <h3 class="text-sm font-bold text-white uppercase mb-3">Dissolution Rate (Kinetics)</h3>
+                     <p class="text-xs text-accent-purple font-mono mb-2">Noyes-Whitney Equation</p>
+                     <p class="text-sm text-text-secondary mb-4">Rate depends on Surface Area (A), Diffusion Coefficient (k), and Diffusion Layer Thickness (h).</p>
+                     <p class="text-sm"><strong>IDR (Intrinsic Dissolution Rate):</strong> Measures rate with constant surface area.</p>
+                     <p class="text-xs text-accent-green mt-2">Acceptable IDR > 1 mg/cm²/min.</p>
+                 </div>
+                 <div class="blueprint-panel p-6">
+                     <h3 class="text-sm font-bold text-white uppercase mb-3">Measurement Protocol</h3>
+                     <ul class="text-xs space-y-2 text-text-secondary">
+                         <li>Measure in 0.1M HCl, 0.1M NaOH, Water.</li>
+                         <li>Measure at 4°C (Stability), 25°C (Room), 37°C (Body).</li>
+                         <li>Use Biorelevant Media: SGF, FaSSIF, FeSSIF.</li>
+                         <li>Watch out for Common Ion Effect (Salting out).</li>
+                     </ul>
+                 </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: pKa & PARTITIONING -->
+        <section id="pka" class="mb-16 hidden">
+            <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                <i data-lucide="flask-conical"></i> 3. IONIZATION & LIPOPHILICITY
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="blueprint-panel p-0">
+                    <div class="bg-gradient-to-r from-purple-900/50 to-transparent p-4 border-b border-white/10">
+                        <h3 class="font-bold text-accent-purple">pKa (Dissociation Constant)</h3>
+                    </div>
+                    <div class="p-4 text-sm">
+                        <p class="mb-4">Determines the degree of ionization at a given pH (Henderson-Hasselbalch).</p>
+                        <div class="space-y-3">
+                            <div class="flex justify-between border-b border-gray-800 pb-2">
+                                <span>Weak Acid</span>
+                                <span class="text-text-secondary">Solubility ↑ as pH ↑</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800 pb-2">
+                                <span>Weak Base</span>
+                                <span class="text-text-secondary">Solubility ↑ as pH ↓</span>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-xs text-accent-cyan"><strong>Method:</strong> Potentiometric Titration (Main), UV Spectrophotometry.</p>
+                    </div>
+                </div>
+
+                <div class="blueprint-panel p-0">
+                    <div class="bg-gradient-to-r from-green-900/50 to-transparent p-4 border-b border-white/10">
+                        <h3 class="font-bold text-accent-green">Log P (Partition Coefficient)</h3>
+                    </div>
+                    <div class="p-4 text-sm">
+                        <p class="mb-4">Measure of Lipophilicity. Partition between <strong>n-Octanol</strong> (Oil) and Water.</p>
+                        <div class="space-y-3">
+                            <div class="flex justify-between border-b border-gray-800 pb-2">
+                                <span>Log P > 0</span>
+                                <span class="text-text-secondary">Lipophilic</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-800 pb-2">
+                                <span>Log P < 0</span>
+                                <span class="text-text-secondary">Hydrophilic</span>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-xs text-accent-cyan"><strong>Method:</strong> Shake-Flask, HPLC, TLC.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: SOLID STATE -->
+        <section id="solid" class="mb-16 hidden">
+            <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                <i data-lucide="box"></i> 4. SOLID STATE PHYSICS
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="blueprint-panel p-4 text-center">
+                    <h4 class="font-bold text-white">Stable Polymorph</h4>
+                    <p class="text-xs text-text-secondary mt-2">Highest MP, Lowest Solubility. Hard to dissolve.</p>
+                </div>
+                <div class="blueprint-panel p-4 text-center">
+                    <h4 class="font-bold text-accent-orange">Metastable</h4>
+                    <p class="text-xs text-text-secondary mt-2">Lower MP, Higher Solubility. Converts to Stable over time.</p>
+                </div>
+                <div class="blueprint-panel p-4 text-center">
+                    <h4 class="font-bold text-accent-cyan">Amorphous</h4>
+                    <p class="text-xs text-text-secondary mt-2">No crystal lattice. Highest Solubility. Least Stable (Hygroscopic).</p>
+                </div>
+            </div>
+
+            <div class="blueprint-panel p-6 mb-6">
+                <h3 class="text-lg font-bold text-white mb-4">Hygroscopicity</h3>
+                <p class="text-sm text-text-secondary mb-4">Tendency to attract water (absorption/adsorption). Measured by TGA or DVS.</p>
+                <div class="grid grid-cols-2 gap-4 text-xs">
+                    <ul class="list-disc pl-4 space-y-1">
+                        <li>Reduces flowability (cohesion).</li>
+                        <li>Promotes chemical degradation.</li>
+                    </ul>
+                    <ul class="list-disc pl-4 space-y-1">
+                        <li>Causes structural collapse (Amorphous).</li>
+                        <li><strong>Deliquescence:</strong> Dissolves in absorbed water.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="blueprint-panel p-4">
+                    <h3 class="text-sm font-bold text-accent-purple mb-2">Powder Flow</h3>
+                    <p class="text-xs text-text-secondary">Critical for tablet uniformity. Fine powders flow poorly.</p>
+                    <p class="text-xs mt-2"><strong>Measured by:</strong> Angle of Repose, Carr's Index, Hausner Ratio.</p>
+                </div>
+                <div class="blueprint-panel p-4">
+                    <h3 class="text-sm font-bold text-accent-purple mb-2">Compaction</h3>
+                    <p class="text-xs text-text-secondary"><strong>Plastic:</strong> Deforms, stays shape (Bonding). <br><strong>Brittle:</strong> Fractures (New surfaces).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: ASSAY LAB GAME -->
+        <section id="lab" class="mb-16 hidden">
+            <h2 class="text-2xl font-bold text-white mb-6">5. ASSAY SELECTOR</h2>
+            <p class="text-sm text-text-secondary mb-6">Drag the <strong>Molecular Property</strong> to the correct <strong>Instrument/Method</strong>.</p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="drop-zone" data-target="uv">
+                    <h4 class="text-accent-cyan font-bold text-center mb-2">UV Spec</h4>
+                </div>
+                <div class="drop-zone" data-target="dsc">
+                    <h4 class="text-accent-orange font-bold text-center mb-2">DSC / Melting</h4>
+                </div>
+                <div class="drop-zone" data-target="tga">
+                    <h4 class="text-accent-blue font-bold text-center mb-2">TGA / DVS</h4>
+                </div>
+                <div class="drop-zone" data-target="hplc">
+                    <h4 class="text-accent-purple font-bold text-center mb-2">HPLC / TLC</h4>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 bg-black/30 p-4 rounded border border-gray-800">
+                <div class="draggable" draggable="true" data-id="solubility">Solubility</div>
+                <div class="draggable" draggable="true" data-id="pka">pKa</div>
+                <div class="draggable" draggable="true" data-id="mp">Melting Point</div>
+                <div class="draggable" draggable="true" data-id="heat">Enthalpy of Fusion</div>
+                <div class="draggable" draggable="true" data-id="hygro">Hygroscopicity</div>
+                <div class="draggable" draggable="true" data-id="logp">Log P (Partition)</div>
+                <div class="draggable" draggable="true" data-id="stability">Chemical Stability</div>
+                <div class="draggable" draggable="true" data-id="polymorph">Polymorph Purity</div>
+            </div>
+            <div id="game-feedback" class="text-center mt-4 font-bold h-6 text-accent-green"></div>
+        </section>
+
+        <!-- SECTION 6: FLASHCARDS -->
+        <section id="flashcards" class="mb-16 hidden">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">6. KNOWLEDGE BASE (50 Cards)</h2>
+            
+            <div class="max-w-2xl mx-auto">
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner" id="fc-inner">
+                        <div class="flip-card-front">
+                            <div class="text-accent-cyan font-bold text-xl" id="fc-front">Front</div>
+                            <div class="text-text-secondary text-xs mt-2">Click to Flip</div>
+                        </div>
+                        <div class="flip-card-back">
+                            <div class="text-white text-lg" id="fc-back">Back</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center gap-4 mt-6">
+                    <button class="nav-pill" onclick="prevCard()">Previous</button>
+                    <span id="fc-counter" class="self-center font-mono text-text-secondary">1/50</span>
+                    <button class="nav-pill" onclick="nextCard()">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: EXAM -->
+        <section id="exam" class="mb-16 hidden">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">7. CERTIFICATION EXAM (50 Qs)</h2>
+            <div class="max-w-3xl mx-auto bg-panel-bg p-8 rounded border border-gray-800">
+                <div id="quiz-container" class="space-y-8"></div>
+                <button class="w-full mt-8 bg-accent-blue text-white py-3 rounded font-bold hover:bg-blue-600 transition" onclick="gradeExam()">SUBMIT RESULTS</button>
+                <div id="score-display" class="hidden text-center mt-6 text-3xl font-bold text-white"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- Navigation ---
+        function switchTab(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // --- Accordion ---
+        function toggleAccordion(el) {
+            const content = el.nextElementSibling;
+            content.classList.toggle('open');
+        }
+
+        // --- Game Logic ---
+        const mappings = {
+            'solubility': 'uv', 'pka': 'uv', 'logp': 'uv', // UV is common for these
+            'mp': 'dsc', 'heat': 'dsc', 'polymorph': 'dsc',
+            'hygro': 'tga', 
+            'stability': 'hplc', 'logp': 'hplc' // Log P can be both
+        };
+        // Simplified logic: Accept specific correct mapping
+        const correctTargets = {
+            'solubility': ['uv'],
+            'pka': ['uv'],
+            'mp': ['dsc'],
+            'heat': ['dsc'],
+            'hygro': ['tga'],
+            'logp': ['hplc', 'uv'],
+            'stability': ['hplc'],
+            'polymorph': ['dsc']
+        };
+
+        const draggables = document.querySelectorAll('.draggable');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const feedback = document.getElementById('game-feedback');
+
+        draggables.forEach(d => {
+            d.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('id', d.dataset.id);
+            });
+        });
+
+        dropZones.forEach(z => {
+            z.addEventListener('dragover', e => {
+                e.preventDefault();
+                z.classList.add('drag-over');
+            });
+            z.addEventListener('dragleave', () => z.classList.remove('drag-over'));
+            z.addEventListener('drop', e => {
+                e.preventDefault();
+                z.classList.remove('drag-over');
+                const id = e.dataTransfer.getData('id');
+                const target = z.dataset.target;
+                
+                if (correctTargets[id].includes(target)) {
+                    const item = document.querySelector(`.draggable[data-id="${id}"]`);
+                    z.appendChild(item);
+                    item.draggable = false;
+                    item.style.borderColor = 'var(--accent-green)';
+                    item.style.color = 'var(--accent-green)';
+                    feedback.textContent = "MATCH CONFIRMED";
+                    feedback.style.color = "var(--accent-green)";
+                } else {
+                    feedback.textContent = "INCORRECT INSTRUMENT";
+                    feedback.style.color = "var(--accent-orange)";
+                }
+            });
+        });
+
+        // --- Flashcards Data (50) ---
+        const cards = [
+            {q: "What is Preformulation?", a: "Determination of physicochemical properties of a new drug entity."},
+            {q: "Two types of physicochemical properties?", a: "Intrinsic (Molecular) & Derived (Bulk)."},
+            {q: "Sample requirement for first assay?", a: "Minimal amount (<50 mg)."},
+            {q: "Assay for Solubility?", a: "UV Spectrophotometry."},
+            {q: "Assay for pKa?", a: "Potentiometric Titration or UV."},
+            {q: "Assay for Hygroscopicity?", a: "DVS (Dynamic Vapor Sorption) or TGA."},
+            {q: "Assay for Melting Point?", a: "DSC (Differential Scanning Calorimetry)."},
+            {q: "What is Intrinsic Solubility (S0)?", a: "Solubility of the un-ionized form of the drug."},
+            {q: "Ideal Solubility assumption?", a: "Enthalpy of mixing is zero (No change in intermolecular energy)."},
+            {q: "Van't Hoff Equation relates?", a: "Solubility and Temperature."},
+            {q: "Endothermic Dissolution", a: "Heat is absorbed. Solubility increases with Temperature."},
+            {q: "Exothermic Dissolution", a: "Heat is released. Solubility decreases with Temperature."},
+            {q: "Dielectric Constant", a: "Measure of solvent's ability to store charge (Polarity)."},
+            {q: "Solubility of Weak Acid increases when...", a: "pH increases (above pKa)."},
+            {q: "Solubility of Weak Base increases when...", a: "pH decreases (below pKa)."},
+            {q: "Common Ion Effect", a: "Presence of same ion reduces solubility of the salt."},
+            {q: "Phase-Solubility: Flat line means?", a: "Pure drug."},
+            {q: "Phase-Solubility: Positive slope means?", a: "Impurity increases solubility (Complexation)."},
+            {q: "Henderson-Hasselbalch Equation", a: "Calculates ionization based on pH and pKa."},
+            {q: "Partition Coefficient (P)", a: "Ratio of concentration in Oil vs Water phase."},
+            {q: "Log P > 0 means?", a: "Lipophilic drug."},
+            {q: "Standard solvent for Log P?", a: "n-Octanol."},
+            {q: "Shake-Flask Method", a: "Experimental determination of Log P."},
+            {q: "Reverse-Phase HPLC for Log P", a: "Lipophilic drugs elute later (Higher retention time)."},
+            {q: "Noyes-Whitney Equation", a: "Describes Dissolution Rate (dm/dt)."},
+            {q: "IDR (Intrinsic Dissolution Rate)", a: "Dissolution rate per unit surface area."},
+            {q: "Acceptable IDR value?", a: "> 1 mg/cm²/min."},
+            {q: "Diffusion Layer (h)", a: "Stagnant layer around solid particle affecting dissolution."},
+            {q: "Hygroscopicity", a: "Tendency to attract water from environment."},
+            {q: "Deliquescence", a: "Solid absorbs water until it dissolves into a solution."},
+            {q: "Polymorphism", a: "Ability to exist in different crystal structures."},
+            {q: "Stable Polymorph", a: "Highest MP, Lowest Solubility, Most Stable."},
+            {q: "Metastable Polymorph", a: "Lower MP, Higher Solubility, Less Stable."},
+            {q: "Amorphous Form", a: "No crystal lattice. Highest Solubility. Least Stable."},
+            {q: "Ostwald Ripening", a: "Conversion of metastable form to stable form over time."},
+            {q: "DSC measures?", a: "Heat flow (Enthalpy of fusion, Melting point)."},
+            {q: "XRPD", a: "X-Ray Powder Diffraction. Identifies crystal lattice (Polymorphs)."},
+            {q: "Halo pattern in XRPD", a: "Indicates Amorphous form."},
+            {q: "Particle Size effect on Flow", a: "Fine powders have poor flow (Cohesive)."},
+            {q: "Particle Size effect on Dissolution", a: "Smaller size = Larger Surface Area = Faster Dissolution."},
+            {q: "Angle of Repose", a: "Measure of powder flowability."},
+            {q: "Carr's Index", a: "Calculated from Bulk/Tapped Density. Measures compressibility/flow."},
+            {q: "Plastic Deformation", a: "Particles change shape permanently (Good bonding)."},
+            {q: "Brittle Fracture", a: "Particles break/fragment (Creates new surfaces)."},
+            {q: "High Dose Drugs (>50mg)", a: "Drug's own properties dominate tablet behavior."},
+            {q: "Excipient Compatibility", a: "Tested by DSC or HPLC to check stability."},
+            {q: "Melting Point Depression", a: "Caused by impurities."},
+            {q: "Salting Out", a: "Reduced solubility due to high ionic strength."},
+            {q: "SGF", a: "Simulated Gastric Fluid."},
+            {q: "Biorelevant Media", a: "Fluids mimicking in vivo conditions (FaSSIF/FeSSIF)."}
+        ];
+
+        let cardIdx = 0;
+        function updateCard() {
+            const inner = document.querySelector('.flip-card-inner');
+            inner.parentElement.classList.remove('flipped');
+            setTimeout(() => {
+                document.getElementById('fc-front').textContent = cards[cardIdx].q;
+                document.getElementById('fc-back').textContent = cards[cardIdx].a;
+                document.getElementById('fc-counter').textContent = `${cardIdx + 1}/${cards.length}`;
+            }, 300);
+        }
+        function nextCard() { if(cardIdx < cards.length-1) cardIdx++; updateCard(); }
+        function prevCard() { if(cardIdx > 0) cardIdx--; updateCard(); }
+        updateCard();
+
+        // --- Exam Data (50 Questions) ---
+        const examQs = [
+            {q: "Which is an intrinsic property?", a: ["Solubility", "Particle Size", "Flow", "Density"], c: 0},
+            {q: "Which is a derived property?", a: ["Polymorphism", "pKa", "Log P", "Molecular Weight"], c: 0},
+            {q: "Minimum sample size for initial preformulation assay?", a: ["50 mg", "1 g", "100 g", "1 kg"], c: 0},
+            {q: "UV Spectrophotometry is primarily used for:", a: ["Solubility & pKa", "Particle Size", "Crystal Structure", "Flow"], c: 0},
+            {q: "In ideal solubility, which enthalpy is zero?", a: ["Mixing", "Fusion", "Dissolution", "Vaporization"], c: 0},
+            {q: "Van't Hoff plot graph axes are:", a: ["ln x vs 1/T", "x vs T", "ln x vs T", "x vs 1/T"], c: 0},
+            {q: "If dissolution is endothermic, solubility ___ with temp.", a: ["Increases", "Decreases", "Stays same", "Stops"], c: 0},
+            {q: "Water has a dielectric constant of approx:", a: ["78.5", "20.0", "5.0", "1.0"], c: 0},
+            {q: "Weak acids are more soluble in:", a: ["Alkaline pH", "Acidic pH", "Neutral pH", "Oil"], c: 0},
+            {q: "Weak bases are more soluble in:", a: ["Acidic pH", "Alkaline pH", "Neutral pH", "Oil"], c: 0},
+            {q: "At pH = pKa, the drug is:", a: ["50% Ionized", "100% Ionized", "0% Ionized", "Precipitated"], c: 0},
+            {q: "Log P measures:", a: ["Lipophilicity", "Acidity", "Density", "Stability"], c: 0},
+            {q: "A negative Log P indicates:", a: ["Hydrophilic drug", "Lipophilic drug", "Neutral drug", "Toxic drug"], c: 0},
+            {q: "Standard solvent for Log P determination?", a: ["n-Octanol", "Hexane", "Ethanol", "Chloroform"], c: 0},
+            {q: "Shake-flask method determines:", a: ["Partition Coefficient", "Melting Point", "Density", "Flow"], c: 0},
+            {q: "Noyes-Whitney equation describes:", a: ["Dissolution Rate", "Solubility", "Partitioning", "Melting"], c: 0},
+            {q: "Acceptable IDR for good absorption?", a: [">1 mg/cm²/min", "<0.1 mg/cm²/min", "100 mg", "0"], c: 0},
+            {q: "Common Ion Effect causes solubility to:", a: ["Decrease", "Increase", "Fluctuate", "Stabilize"], c: 0},
+            {q: "Deliquescence is:", a: ["Dissolving in absorbed water", "Surface adsorption only", "Losing water", "Freezing"], c: 0},
+            {q: "Which method measures hygroscopicity?", a: ["DVS", "HPLC", "UV", "Microscopy"], c: 0},
+            {q: "Polymorphs have different:", a: ["Melting Points", "Chemical Formula", "Molecular Weight", "Atoms"], c: 0},
+            {q: "The stable polymorph has the:", a: ["Highest Melting Point", "Highest Solubility", "Lowest Melting Point", "Fastest Dissolution"], c: 0},
+            {q: "Amorphous forms have:", a: ["Highest Solubility", "Lowest Solubility", "Defined Melting Point", "Crystal Lattice"], c: 0},
+            {q: "Metastable forms convert to stable forms. This is:", a: ["Thermodynamically favored", "Impossible", "Fast", "Reversible"], c: 0},
+            {q: "DSC measures:", a: ["Heat flow / Melting", "Weight change", "Light absorption", "Pressure"], c: 0},
+            {q: "XRPD is used to identify:", a: ["Crystal structures", "pKa", "Log P", "Particle size"], c: 0},
+            {q: "Fine powders generally have:", a: ["Poor flow", "Good flow", "High density", "Low surface area"], c: 0},
+            {q: "Angle of Repose measures:", a: ["Powder Flow", "Solubility", "Stability", "pKa"], c: 0},
+            {q: "Plastic deformation is good for:", a: ["Tablet bonding", "Dissolution", "Flow", "Milling"], c: 0},
+            {q: "Brittle fracture involves:", a: ["Fragmentation", "Deformation", "Melting", "Elasticity"], c: 0},
+            {q: "Phase-solubility diagram with slope 1 indicates:", a: ["Pure drug", "Impure drug", "Complexation", "Salting out"], c: 0},
+            {q: "The 'Halo' in XRPD indicates:", a: ["Amorphous solid", "Crystalline solid", "Pure drug", "Hydrate"], c: 0},
+            {q: "TGA measures:", a: ["Mass change with temp", "Heat flow", "UV absorption", "pH"], c: 0},
+            {q: "Intrinsic solubility is the solubility of the:", a: ["Un-ionized form", "Ionized form", "Salt form", "Complex"], c: 0},
+            {q: "Enthalpy of fusion is obtained from:", a: ["DSC", "TGA", "HPLC", "UV"], c: 0},
+            {q: "Which solvent mimics the biological membrane?", a: ["Octanol", "Water", "Ethanol", "Acid"], c: 0},
+            {q: "High dielectric constant means the solvent is:", a: ["Polar", "Non-polar", "Volatile", "Viscous"], c: 0},
+            {q: "Which interaction helps polar drugs dissolve in water?", a: ["Hydrogen bonding", "Van der Waals", "Covalent bonding", "Metallic bonding"], c: 0},
+            {q: "Salicylic acid creates a microenvironment that is:", a: ["Acidic", "Basic", "Neutral", "Buffered"], c: 0},
+            {q: "Carr's Index relates to:", a: ["Compressibility", "Solubility", "pKa", "Melting"], c: 0},
+            {q: "Hausner Ratio relates to:", a: ["Powder Flow", "Dissolution", "Partitioning", "Stability"], c: 0},
+            {q: "Scanning Electron Microscopy (SEM) checks:", a: ["Particle Shape/Surface", "Melting Point", "Solubility", "pKa"], c: 0},
+            {q: "For high dose drugs, tablet behavior is dominated by:", a: ["The drug properties", "The excipients", "The coating", "The color"], c: 0},
+            {q: "Water acts as a _____ in amorphous solids.", a: ["Plasticizer", "Stabilizer", "Binder", "Filler"], c: 0},
+            {q: "Which reduces solubility?", a: ["Positive Enthalpy of Mixing", "Negative Enthalpy of Mixing", "High Dielectric Constant", "Hydrogen Bonding"], c: 0},
+            {q: "FaSSIF stands for:", a: ["Fasted-State Simulated Intestinal Fluid", "Fast Solubility Fluid", "Food Associated Fluid", "Final Assay Fluid"], c: 0},
+            {q: "The boundary layer 'h' affects:", a: ["Dissolution Rate", "Solubility", "Melting Point", "pKa"], c: 0},
+            {q: "A decrease in particle size leads to:", a: ["Increased Surface Area", "Decreased Surface Area", "Lower Dissolution", "Higher Melting Point"], c: 0},
+            {q: "Potentiometric titration is used for:", a: ["pKa determination", "Log P", "Flow", "Density"], c: 0},
+            {q: "Impurity in DSC causes melting peak to:", a: ["Broaden and lower", "Sharpen and raise", "Disappear", "Split"], c: 0}
+        ];
+
+        function renderExam() {
+            const container = document.getElementById('quiz-container');
+            examQs.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = "mb-6 border-b border-gray-800 pb-4";
+                div.innerHTML = `<p class="font-bold text-accent-cyan mb-2">${i+1}. ${item.q}</p>`;
+                
+                item.a.forEach((opt, j) => {
+                    const btn = document.createElement('div');
+                    btn.className = "quiz-opt";
+                    btn.innerText = opt;
+                    btn.onclick = () => {
+                        // Reset
+                        div.querySelectorAll('.quiz-opt').forEach(b => {
+                            b.classList.remove('selected', 'correct', 'incorrect');
+                        });
+                        
+                        if(j === item.c) {
+                            btn.classList.add('correct');
+                        } else {
+                            btn.classList.add('incorrect');
+                            div.querySelectorAll('.quiz-opt')[item.c].classList.add('correct');
+                        }
+                    };
+                    div.appendChild(btn);
+                });
+                container.appendChild(div);
+            });
+        }
+
+        renderExam();
+
+    </script>
+</body>
+</html>
